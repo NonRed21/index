@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>รู้ใจแตมแค่ไหน</title>
+
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:linear-gradient(135deg,#ffd6e8,#cce7ff);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* card */
+.card{
+  width:390px;
+  max-width:92vw;
+  background:rgba(255,255,255,.95);
+  border-radius:26px;
+  padding:22px;
+  box-shadow:0 20px 40px rgba(0,0,0,.15);
+  color:#333;
+}
+
+h1,h2{text-align:center;color:#ff5fa2}
+
+.btn{
+  width:100%;
+  padding:14px;
+  margin:8px 0;
+  border:0;
+  border-radius:16px;
+  background:linear-gradient(135deg,#f877c2,#ff5fa2);
+  color:#fff;
+  font-size:16px;
+  cursor:pointer;
+}
+
+.btn.alt{background:linear-gradient(135deg,#6ecbff,#4da6ff)}
+.btn.selected{outline:3px solid #1900ff}
+
+.progress{
+  height:9px;
+  background:#eee;
+  border-radius:10px;
+  overflow:hidden;
+  margin-bottom:12px;
+}
+
+.bar{
+  height:100%;
+  background:linear-gradient(90deg,#ff8ccf,#6ecbff);
+  transition:.3s;
+}
+
+.q{text-align:center;font-size:18px;margin:14px 0}
+.center{text-align:center}
+.small{font-size:14px;color:#777}
+.nav{display:flex;gap:10px}
+
+/* ===== loading หน้าแรก ===== */
+.load-bar{
+  width:100%;
+  height:18px;
+  background:#eee;
+  border-radius:20px;
+  overflow:hidden;
+  margin:20px 0;
+}
+.load-progress{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#ff8ccf,#6ecbff);
+  animation:load 10s linear forwards;
+}
+@keyframes load{to{width:100%}}
+
+/* spinner ตอนคิดคะแนน */
+.loader{
+  width:80px;height:80px;
+  border:8px solid #eee;
+  border-top:8px solid #ff5fa2;
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+  margin:20px auto;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+
+<body>
+<div class="card" id="app"></div>
+
+<script>
+const app = document.getElementById("app");
+
+/* ===== หน้าโหลดก่อนเข้า ===== */
+function preLoad(){
+ app.innerHTML = `
+  <h1>กำลังโหลด</h1>
+  <div class="load-bar">
+    <div class="load-progress"></div>
+  </div>
+  <p class="center small">
+    รอแป๊บนึงนะ…<br>
+    กำลังพาครีมไปทดสอบ
+  </p>
+ `;
+ setTimeout(home,10000);
+}
+
+/* ===== quiz ===== */
+const quiz = [
+ {q:"เวลาที่เค้าเงียบ เค้ากำลัง…",a:["เหนื่อย อยากพัก","น้อยใจ แต่ไม่อยากพูด","คิดอะไรจริงจังอยู่"],c:1},
+ {q:"สิ่งที่เค้าต้องการมากที่สุดคืออะไร",a:["ความเข้าใจ","เวลา","ความชัดเจน"],c:0},
+ {q:"ถ้าเค้าเสียใจ เค้าอยากให้เป็นแบบไหน",a:["อยู่ข้าง ๆ เงียบ ๆ","ปลอบและกอด","คุยให้เคลียร์ทันที"],c:2},
+ {q:"สิ่งที่เค้าไม่ชอบที่สุดเวลามีปัญหา",a:["เงียบหาย","พูดแรง","ไม่ฟัง"],c:0},
+ {q:"เค้าเป็นคนงอนง่ายไหม",a:["ง่าย แต่หายถ้ามีการง้อ","ไม่ง่าย แต่ถ้างอนจะเงียบ","ไม่ค่อยงอน"],c:0},
+ {q:"วิธีที่เค้าใช้แสดงความรัก",a:["การกระทำ","คำพูด","การอยู่ด้วยกัน"],c:0},
+ {q:"สิ่งที่เค้ากลัวที่สุดในความรัก",a:["การถูกละเลย","การเปลี่ยนไป","การเสียกันไป"],c:1},
+ {q:"ตอนที่เค้าเครียด เค้าอยากได้อะไรที่สุด",a:["ฟังโดยไม่ตัดสิน","คำแนะนำ","อยากได้จุ๊บมั๊วว"],c:2},
+ {q:"สิ่งที่เค้าอยากได้จากความสัมพันธ์",a:["ความมั่นคง","ความสบายใจ","การเติบโตไปด้วยกัน"],c:2},
+ {q:"เค้าอยากให้ความสัมพันธ์นี้เป็นแบบไหน",a:["แค่วันนี้","ช่วงหนึ่งของชีวิต","ตลอดไป"],c:2},
+
+ {q:"อาหารที่เค้าชอบที่สุดคืออะไร",a:["ผัดกะเพรา","ข้าวผัด","ก๋วยเตี๋ยว"],c:0},
+ {q:"ถ้าไปกินข้าวด้วยกัน เค้าจะเป็นแบบไหน",a:["กินเงียบ ๆ","กินเร็ว","ลีลาติดรำ"],c:2},
+ {q:"รสชาติที่เค้าชอบที่สุด",a:["หวาน","เค็ม","เผ็ด"],c:0},
+ {q:"เครื่องดื่มที่เค้าชอบ",a:["ชานม","น้ำเปล่า","โออิชิ"],c:2},
+ {q:"ถ้าได้กินกับคนที่รัก เค้าเลือกอะไร",a:["ร้านหรู","ร้านดัง","อะไรก็ได้ แค่อยู่ด้วยกัน"],c:2}
+];
+
+let index=0,answers=[];
+
+function home(){
+ app.innerHTML=`
+  <h1>แฟนรู้ใจเค้าแค่ไหน 💖</h1>
+  <button class="btn" onclick="start()">Start</button>
+ `;
+}
+
+function start(){index=0;answers=[];draw();}
+
+function draw(){
+ const q=quiz[index];
+ app.innerHTML=`
+  <h1>คำถาม</h1>
+  <div class="progress"><div class="bar" style="width:${((index+1)/quiz.length)*100}%"></div></div>
+  <div class="q">${q.q}</div>
+
+  ${q.a.map((t,i)=>`
+    <button class="btn ${answers[index]===i?'selected':''}" onclick="select(${i})">${t}</button>
+  `).join("")}
+
+  <div class="nav">
+    <button class="btn alt" onclick="prev()">ย้อนกลับ</button>
+    <button class="btn" onclick="next()">ถัดไป</button>
+  </div>
+
+  <p class="center small">ข้อ ${index+1} / ${quiz.length}</p>
+ `;
+}
+
+function select(i){answers[index]=i;draw();}
+function next(){ index<quiz.length-1 ? (index++,draw()) : loading(); }
+function prev(){ if(index>0){index--;draw();} }
+
+function loading(){
+ let time=20;
+ app.innerHTML=`
+  <h1>กำลังประมวลผลผลลัพธ์…</h1>
+  <div class="loader"></div>
+  <p class="center">รอก่อนน้าาาแฟนเค้า ตอบได้ไม่ถึง5ข้อโดนเเน่</p>
+  <p class="center small">เหลือเวลา <span id="t">20</span> วิ</p>
+ `;
+ const timer=setInterval(()=>{
+  time--; t.innerText=time;
+  if(time<=0){clearInterval(timer);finish();}
+ },1000);
+}
+
+function finish(){
+ let score=0;
+ quiz.forEach((q,i)=>{if(answers[i]===q.c)score++;});
+ app.innerHTML=`
+  <h1>ผลลัพธ์ </h1>
+  <h2>${score} / ${quiz.length}</h2>
+  <p class="center">ไม่ว่าจะได้กี่ข้อ เค้าก็ดีใจนะ ❤️</p>
+  <button class="btn" onclick="home()">เล่นอีกครั้ง</button>
+ `;
+}
+
+/* เริ่มจากหน้าโหลด */
+preLoad();
+</script>
+</body>
+</html>
